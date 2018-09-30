@@ -1,0 +1,207 @@
+/**
+ Pie with clock use html5 canvas.
+*/
+var Canvas = {}; 
+Canvas.cxt = document.getElementById('canvasId').getContext('2d'); 
+
+//====饼图数据来源===================BEGIN=============================
+var pieColor = ['#e33684', '#e5c305', '#1dd4ea', '#11a2de', '#6495ed'];
+//====饼图数据来源=====================END=============================
+
+Canvas.Point = function(x, y){ 
+    this.x = x; 
+    this.y = y; 
+};
+ 
+/*擦除canvas上的所有图形*/ 
+Canvas.clearCxt = function(){ 
+    var me = this; 
+    var canvas = me.cxt.canvas; 
+    me.cxt.clearRect(0,0, canvas.offsetWidth, canvas.offsetHeight); 
+}; 
+ 
+/*时钟*/ 
+Canvas.Clock = function(){ 
+    var me = Canvas, 
+        c = me.cxt,
+        pieData,
+        phaseTime = 0 ,//计数器
+        totalPhaseTime = 0,//饼图总的时间
+        totalValue = 0,
+        phaseRatioBegin = {},
+        sweeps = [],
+		PI2 = Math.PI * 2;
+        radius = 100, /*圆的半径*/ 
+        scale = 20, /*刻度长度*/ 
+        minangle = (1/30)*Math.PI, /*一秒钟的弧度*/
+        secHandLength = radius, /*秒针长度(radius/10*9)*/
+        center = new me.Point(c.canvas.width/2, c.canvas.height/2); /*圆心*/
+
+
+    this.initPieData = function initPieData(data ,totalTime){
+        pieData = data;
+        totalPhaseTime = totalTime;
+        minangle = (1/totalPhaseTime)*PI2;
+
+        phaseTime = totalPhaseTime/4 ;
+        totalValue = 0;
+        phaseRatioBegin = {};
+        sweeps = [];
+
+        for (var i = 0; i < pieData.length; i++) {
+            phaseRatioBegin[pieData[i].name] = totalValue;
+            totalValue += +pieData[i].value;
+        }
+
+        for (var i = 0; i < pieData.length; i++) {
+            sweeps.push(pieData[i].value / totalValue * PI2);
+        }
+
+    };
+    
+    /*绘制圆心（表盘中心）*/ 
+    function drawCenter(){ 
+        c.save(); 
+ 
+        c.translate(center.x, center.y);  
+ 
+        c.fillStyle = 'black'; 
+        c.beginPath(); 
+        c.arc(0, 0, radius/20, 0, 2*Math.PI); 
+        c.closePath(); 
+        c.fill(); 
+        c.stroke(); 
+ 
+        c.restore(); 
+    }; 
+ 
+    /*通过坐标变换绘制表盘*/ 
+    function drawBackGround(){ 
+        c.save(); 
+        c.beginPath(); 
+        c.closePath(); 
+        c.stroke(); 
+        c.restore(); 
+    }; 
+	
+	//====画饼图===================BEGIN===============================================================================
+	function drawPieChart(){
+		c.lineWidth = 1.5;//指针粗细
+    	c.font = '12px verdana';
+		pieChart(pieData, pieColor);
+	};
+
+	function pieChart(data, colors) {
+        var accumAngle = 0;
+        for (var i = 0; i < sweeps.length; i++) {
+            drawWedge(accumAngle, accumAngle + sweeps[i], colors[i], data[i], totalValue);
+            accumAngle += sweeps[i];
+        }
+	}
+
+	function drawWedge(startAngle, endAngle, fill, label, total)
+	{
+		c.beginPath();
+        c.moveTo(c.canvas.width/2, c.canvas.height/2);
+        c.arc(c.canvas.width/2, c.canvas.height/2, radius, startAngle, endAngle, false);
+        c.closePath();
+        c.fillStyle = fill;
+        c.strokeStyle = 'white';
+        c.fill();
+        c.stroke();
+		
+		// draw the label
+        var midAngle = startAngle + (endAngle - startAngle) / 2;
+        var labelRadius = radius * .75;
+        var x = c.canvas.width/2 + (labelRadius) * Math.cos(midAngle);// - 10;
+        var y = c.canvas.height/2 + (labelRadius) * Math.sin(midAngle);
+        c.fillStyle = 'black';//饼图里面文字颜色
+        c.fillText(label.name, x, y);
+        //c.fillText(label.value % total + '%', x, y + 20);
+        // c.fillText(label.value % total, x, y + 20);
+	}
+
+	//====画饼图=====================END===============================================================================
+  
+    /*绘制秒针（s：当前秒）*/ 
+    this.drawSecHand = function(){
+        // console.log(22222)
+        // totalPhaseTime
+        // console.log(totalPhaseTime)
+        // s = s === 0? totalPhaseTime: s;
+		if(phaseTime >= totalPhaseTime)
+		{
+			phaseTime = 0;
+		}
+
+        c.save(); 
+        c.translate(center.x, center.y);  
+        c.rotate(3/2*Math.PI);
+
+ 
+        c.rotate(phaseTime*minangle);
+        c.lineWidth = 3;
+        c.strokeStyle = "#2dfc80";
+ 
+        c.beginPath(); 
+        c.moveTo(0, 0); 
+        c.lineTo(secHandLength, 0); 
+        c.stroke(); 
+
+        //画交叉点
+        c.rotate(1/2*Math.PI);
+        c.beginPath();
+        c.arc(0, 0, 5, 0, 360, false);
+        c.closePath();
+        c.fillStyle = "blue";
+        c.fill();
+        c.stroke();
+
+        c.beginPath();
+        c.arc(0, -100, 5, 0, 360, false);
+        c.closePath();
+        c.fillStyle = "red";
+        c.fill();
+        c.stroke();
+        c.restore();
+        // console.log(phaseTime)
+		phaseTime ++ ;
+    };
+
+    this.phaseChange = function(p){
+        phaseTime = phaseRatioBegin[p]*totalPhaseTime/totalValue + totalPhaseTime/4;
+        phaseTime = parseInt(phaseTime);
+        return phaseTime;
+    };
+ 
+    /*绘制时钟*/
+    this.drawClock = function(){
+        var me = this; 
+  
+        function draw(){
+           Canvas.clearCxt();
+ 
+           drawBackGround(); 
+           drawCenter();
+		   drawPieChart();
+		   
+           me.drawSecHand();
+        }
+        draw(); 
+        setInterval(draw, 1000); 
+    };   
+};
+var clock;
+
+var main = function(){
+    clock = new Canvas.Clock();
+    var curPieData = [
+         {name: 'A',value: '25'},
+         {name: 'B',value: '25'},
+         {name: 'C',value: '25'},
+         {name: 'D',value: '25'}];
+    clock.initPieData(curPieData,20);
+    clock.drawClock();
+};
+
+
