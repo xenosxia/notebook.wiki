@@ -1,6 +1,7 @@
-/**
- Pie with clock use html5 canvas.
-*/
+//
+// Pie with clock use html5 canvas.
+//
+
 var Canvas = {}; 
 Canvas.cxt = document.getElementById('canvasId').getContext('2d'); 
 
@@ -13,14 +14,14 @@ Canvas.Point = function(x, y){
     this.y = y; 
 };
  
-/*擦除canvas上的所有图形*/ 
+//擦除canvas上的所有图形
 Canvas.clearCxt = function(){ 
     var me = this; 
     var canvas = me.cxt.canvas; 
     me.cxt.clearRect(0,0, canvas.offsetWidth, canvas.offsetHeight); 
 }; 
  
-/*时钟*/ 
+//时钟
 Canvas.Clock = function(){ 
     var me = Canvas, 
         c = me.cxt,
@@ -59,7 +60,7 @@ Canvas.Clock = function(){
 
     };
     
-    /*绘制圆心（表盘中心）*/ 
+    //绘制圆心（表盘中心）
     function drawCenter(){ 
         c.save(); 
  
@@ -75,7 +76,7 @@ Canvas.Clock = function(){
         c.restore(); 
     }; 
  
-    /*通过坐标变换绘制表盘*/ 
+    //通过坐标变换绘制表盘 
     function drawBackGround(){ 
         c.save(); 
         c.beginPath(); 
@@ -123,7 +124,7 @@ Canvas.Clock = function(){
 
 	//====画饼图=====================END===============================================================================
   
-    /*绘制秒针（s：当前秒）*/ 
+    //绘制秒针（s：当前秒）*/ 
     this.drawSecHand = function(){
         // console.log(22222)
         // totalPhaseTime
@@ -174,7 +175,7 @@ Canvas.Clock = function(){
         return phaseTime;
     };
  
-    /*绘制时钟*/
+    //绘制时钟*/
     this.drawClock = function(){
         var me = this; 
   
